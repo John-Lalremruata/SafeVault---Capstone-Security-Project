@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeVault — Secure User Registration</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 2rem; width: min(420px, 92%); }
+    h1 { margin-top: 0; font-size: 1.5rem; }
+    label { display: block; margin: 0.9rem 0 0.3rem; font-weight: 600; font-size: 0.9rem; }
+    input { width: 100%; box-sizing: border-box; padding: 0.65rem 0.8rem; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
+    button { margin-top: 1.25rem; width: 100%; padding: 0.75rem; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 700; cursor: pointer; }
+    .status { margin-top: 1rem; font-size: 0.9rem; min-height: 1.25rem; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>SafeVault Registration</h1>
+    <form id="register-form" action="/api/auth/register" method="post">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9_.\-]{3,50}" autocomplete="username">
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required maxlength="100" autocomplete="email">
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password">
+
+      <button type="submit">Create Secure Account</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <script>
+    document.getElementById("register-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("status");
+      const payload = {
+        username: document.getElementById("username").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+      };
+
+      try {
+        const res = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        // Use textContent (never innerHTML) to prevent DOM-based XSS
+        statusEl.textContent = res.ok ? data.message : (data.error || "Registration failed.");
+      } catch {
+        statusEl.textContent = "Unable to reach SafeVault API.";
+      }
+    });
+  </script>
+</body>
+</html>
